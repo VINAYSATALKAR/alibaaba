@@ -110,12 +110,15 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
   const [tempLang, setTempLang] = useState("English");
   const [tempCurrency, setTempCurrency] = useState("INR - Indian Rupee");
 
-  // Sticky Search state
+  // Sticky Search & Attachment state
   const [searchQuery, setSearchQuery] = useState("");
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [stickyFileName, setStickyFileName] = useState<string | null>(null);
 
-  const megaCloseRef = useRef<NodeJS.Timeout | null>(null);
-  const popoverCloseRef = useRef<NodeJS.Timeout | null>(null);
+  const stickyImageInputRef = useRef<HTMLInputElement>(null);
+  const stickyFileInputRef = useRef<HTMLInputElement>(null);
+  const megaCloseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const popoverCloseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 240);
@@ -186,7 +189,11 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
 
   const handleStickySearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = searchQuery.trim() || SEARCH_PLACEHOLDERS[placeholderIndex];
+    const q =
+      searchQuery.trim() ||
+      (stickyFileName
+        ? `File: ${stickyFileName}`
+        : SEARCH_PLACEHOLDERS[placeholderIndex]);
     onTriggerSearch?.(q);
   };
 
@@ -232,36 +239,94 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
           {isScrolled && (
             <form
               onSubmit={handleStickySearchSubmit}
-              className="hidden md:flex flex-1 max-w-[540px] items-center h-[42px] rounded-full border border-[#FF6A00] bg-white pl-4 pr-1 shadow-xs"
+              className="hidden md:flex flex-1 max-w-[540px] items-center h-[42px] rounded-full border border-gray-300 focus-within:border-[#FF6A00] bg-white pl-4 pr-1 transition shadow-[0_1px_4px_rgba(0,0,0,0.04)]"
             >
+              {/* Hidden inputs matching Hero Search */}
+              <input
+                ref={stickyImageInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setStickyFileName(file.name);
+                    onTriggerSearch?.(`Image Search: ${file.name}`);
+                  }
+                }}
+              />
+              <input
+                ref={stickyFileInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx,.csv,.xlsx"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setStickyFileName(file.name);
+                    onTriggerSearch?.(`File Search: ${file.name}`);
+                  }
+                }}
+              />
+
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
-                className="flex-1 bg-transparent text-sm text-[#222222] placeholder:text-gray-400 outline-none"
+                placeholder={
+                  stickyFileName
+                    ? `Attached: ${stickyFileName}`
+                    : SEARCH_PLACEHOLDERS[placeholderIndex]
+                }
+                className="flex-1 bg-transparent text-sm text-[#222222] placeholder:text-gray-400 outline-none min-w-0"
               />
-              <button
-                type="button"
-                title="Image Search"
-                onClick={() => alert("Image Search modal coming next")}
-                className="p-2 text-gray-600 hover:text-[#FF6A00] transition"
-              >
-                <Camera className="w-[18px] h-[18px]" />
-              </button>
-              <button
-                type="button"
-                title="Search with File"
-                onClick={() => alert("Search with File coming next")}
-                className="p-2 text-gray-600 hover:text-[#FF6A00] transition mr-1"
-              >
-                <FileText className="w-[18px] h-[18px]" />
-              </button>
+
+              {stickyFileName && (
+                <button
+                  type="button"
+                  onClick={() => setStickyFileName(null)}
+                  title="Clear attachment"
+                  className="text-xs text-[#FF6A00] font-bold px-1.5 hover:underline cursor-pointer"
+                >
+                  ×
+                </button>
+              )}
+
+              {/* Image Search Icon with hover tooltip */}
+              <div className="relative group">
+                <button
+                  type="button"
+                  aria-label="Image Search"
+                  onClick={() => stickyImageInputRef.current?.click()}
+                  className="p-2 text-gray-700 hover:text-[#FF6A00] transition cursor-pointer"
+                >
+                  <Camera className="w-[18px] h-[18px]" />
+                </button>
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition absolute left-1/2 -translate-x-1/2 top-full mt-2 whitespace-nowrap bg-[#222222] text-white text-[11px] font-medium px-2.5 py-1 rounded-md shadow-md z-50">
+                  Image Search
+                </span>
+              </div>
+
+              {/* Search with File Icon with hover tooltip */}
+              <div className="relative group mr-1">
+                <button
+                  type="button"
+                  aria-label="Search with File"
+                  onClick={() => stickyFileInputRef.current?.click()}
+                  className="p-2 text-gray-700 hover:text-[#FF6A00] transition cursor-pointer"
+                >
+                  <FileText className="w-[18px] h-[18px]" />
+                </button>
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition absolute left-1/2 -translate-x-1/2 top-full mt-2 whitespace-nowrap bg-[#222222] text-white text-[11px] font-medium px-2.5 py-1 rounded-md shadow-md z-50">
+                  Search with File
+                </span>
+              </div>
+
               <button
                 type="submit"
-                className="flex items-center gap-1.5 h-[34px] px-5 rounded-full bg-gradient-to-r from-[#FF8000] to-[#FF5500] text-white text-sm font-semibold hover:brightness-105 transition cursor-pointer"
+                className="flex items-center gap-1.5 h-[34px] px-5 rounded-full bg-gradient-to-r from-[#FF8C1A] to-[#FF5500] text-white text-sm font-semibold hover:brightness-105 transition cursor-pointer shrink-0"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4 stroke-[2.5]" />
                 <span>Search</span>
               </button>
             </form>
@@ -282,7 +347,9 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
                 <span className="text-[11px] text-gray-500">Deliver to:</span>
                 <span className="flex items-center gap-1.5 font-semibold text-xs mt-0.5">
                   <CountryFlag code={countryCode} />
-                  <span>{zipCode ? `${countryCode} ${zipCode}` : countryCode}</span>
+                  <span>
+                    {zipCode ? `${countryCode} ${zipCode}` : countryCode}
+                  </span>
                 </span>
               </button>
 
@@ -463,13 +530,12 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
                     </h3>
 
                     <div className="py-7 flex flex-col items-center justify-center text-center">
-                      {/* Platform Trolley + Parcel SVG matching screenshot */}
+                      {/* Platform Trolley + Parcel SVG */}
                       <svg
                         viewBox="0 0 96 84"
                         className="w-20 h-20 mb-3"
                         fill="none"
                       >
-                        {/* Trolley handle */}
                         <path
                           d="M67 16L76 20L63 54"
                           stroke="#9CA3AF"
@@ -477,7 +543,6 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
-                        {/* Platform base */}
                         <path
                           d="M16 54L46 69L66 56L36 41L16 54Z"
                           fill="#D1D5DB"
@@ -486,11 +551,9 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
                           d="M16 54L46 69V73L16 58V54Z"
                           fill="#9CA3AF"
                         />
-                        {/* Wheels */}
                         <circle cx="24" cy="64" r="4" fill="#4B5563" />
                         <circle cx="44" cy="74" r="4" fill="#4B5563" />
                         <circle cx="62" cy="61" r="4" fill="#4B5563" />
-                        {/* Cardboard box */}
                         <path
                           d="M25 32L45 21L64 31L44 42L25 32Z"
                           fill="#F5CBA7"
@@ -503,7 +566,6 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
                           d="M44 42L64 31V50L44 61V42Z"
                           fill="#D49563"
                         />
-                        {/* Tape strip */}
                         <path
                           d="M34 27L53 37L57 35L38 25L34 27Z"
                           fill="#FDEBD0"
@@ -610,11 +672,17 @@ export default function Header({ onTriggerSearch }: HeaderProps) {
 
                       <p className="mt-4 text-[11px] leading-relaxed text-gray-500">
                         By signing in via social media, I agree to{" "}
-                        <a href="#terms" className="underline hover:text-[#FF6A00]">
+                        <a
+                          href="#terms"
+                          className="underline hover:text-[#FF6A00]"
+                        >
                           the Alibaaba.com Free Membership Agreement
                         </a>{" "}
                         and{" "}
-                        <a href="#privacy" className="underline hover:text-[#FF6A00]">
+                        <a
+                          href="#privacy"
+                          className="underline hover:text-[#FF6A00]"
+                        >
                           Privacy Policy
                         </a>
                         , and to receive emails about the platform&apos;s

@@ -5,6 +5,8 @@ import PromoBanner from "@/components/PromoBanner";
 import Header from "@/components/Header";
 import HeroSearch from "@/components/HeroSearch";
 import WelcomeBento from "@/components/WelcomeBento";
+import HotSellersAndFeed from "@/components/HotSellersAndFeed";
+import Footer from "@/components/Footer";
 import FloatingDock from "@/components/FloatingDock";
 
 export default function HomePage() {
@@ -31,11 +33,13 @@ export default function HomePage() {
 
       <WelcomeBento />
 
-      <section className="max-w-[1440px] w-full mx-auto px-4 lg:px-8 pb-24">
-        <div className="rounded-2xl border-2 border-dashed border-gray-300 bg-white/70 p-12 text-center text-gray-500 text-sm">
-          Recommended Product Feed &amp; Footer coming up next.
-        </div>
-      </section>
+      <HotSellersAndFeed
+        onSelectProduct={(title) =>
+          showToast(`Opening product page for: ${title}`)
+        }
+      />
+
+      <Footer />
 
       <FloatingDock />
 

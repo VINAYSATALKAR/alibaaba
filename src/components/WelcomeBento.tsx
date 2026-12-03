@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  ChevronLeft,
   ChevronRight,
   Target,
   Wrench,
@@ -21,6 +22,7 @@ import {
   PROMO_SLIDES,
   type CategoryGroup,
 } from "@/data/navigationData";
+import { FREQUENTLY_SEARCHED_ITEMS } from "@/data/productsData";
 
 const ICON_MAP: Record<CategoryGroup["iconName"], React.ReactNode> = {
   Star: <Star className="w-[18px] h-[18px]" />,
@@ -35,8 +37,8 @@ const ICON_MAP: Record<CategoryGroup["iconName"], React.ReactNode> = {
 
 export default function WelcomeBento() {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [freqStartIdx, setFreqStartIdx] = useState(0);
 
-  // Auto-rotate promo carousel every 4.5 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % PROMO_SLIDES.length);
@@ -45,9 +47,24 @@ export default function WelcomeBento() {
   }, []);
 
   const currentSlide = PROMO_SLIDES[activeSlide];
+  const visibleCount = 3;
+  const maxStart = Math.max(0, FREQUENTLY_SEARCHED_ITEMS.length - visibleCount);
+
+  const handlePrevFreq = () => {
+    setFreqStartIdx((prev) => (prev <= 0 ? maxStart : prev - 1));
+  };
+
+  const handleNextFreq = () => {
+    setFreqStartIdx((prev) => (prev >= maxStart ? 0 : prev + 1));
+  };
+
+  const visibleFreqCards = FREQUENTLY_SEARCHED_ITEMS.slice(
+    freqStartIdx,
+    freqStartIdx + visibleCount
+  );
 
   return (
-    <section className="w-full bg-[#F5F5F5] pt-6 pb-14 px-4 lg:px-8">
+    <section className="w-full bg-[#F5F5F5] pt-6 pb-8 px-4 lg:px-8">
       <div className="max-w-[1440px] mx-auto">
         {/* Welcome Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -74,8 +91,8 @@ export default function WelcomeBento() {
           </div>
         </div>
 
-        {/* 4-Column Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+        {/* Main Bento Row: Sidebar (3) + 3-Card Frequently Searched Slider (6) + Promo Carousel (3) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Col 1: Scrollable Categories Sidebar */}
           <div className="lg:col-span-3 bg-white rounded-2xl p-3 h-[340px] overflow-y-auto alibaaba-scroll shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
             <ul className="space-y-1">
@@ -98,62 +115,67 @@ export default function WelcomeBento() {
             </ul>
           </div>
 
-          {/* Col 2: Frequently Searched — Smart Watches */}
-          <a
-            href="#smart-watches"
-            className="lg:col-span-3 bg-white rounded-2xl p-5 h-[340px] flex flex-col justify-between shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:shadow-md transition group"
-          >
-            <div>
-              <h2 className="text-[17px] font-bold text-[#222222]">
-                Frequently searched
-              </h2>
-              <p className="text-[14px] font-semibold text-[#333333] mt-0.5">
-                Smart Watches
-              </p>
+          {/* Col 2-4: 3-Card Frequently Searched Slider with < > Arrows */}
+          <div className="lg:col-span-6 relative group/slider">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 h-full">
+              {visibleFreqCards.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className="bg-white rounded-2xl p-4 h-[340px] flex flex-col justify-between shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:shadow-md transition group"
+                >
+                  <div>
+                    <h2 className="text-[16px] font-bold text-[#222222] leading-snug">
+                      Frequently searched
+                    </h2>
+                    <p className="text-[13.5px] font-semibold text-[#333333] mt-0.5 truncate">
+                      {item.title}
+                    </p>
+                  </div>
+                  <div className="w-full h-[215px] rounded-xl bg-[#fafafa] flex items-center justify-center overflow-hidden p-3">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-contain group-hover:scale-105 transition duration-300"
+                    />
+                  </div>
+                </a>
+              ))}
             </div>
-            <div className="w-full h-[215px] rounded-xl bg-[#fafafa] flex items-center justify-center overflow-hidden p-4">
-              <img
-                src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=420&h=320&fit=crop"
-                alt="Smart Watches"
-                className="w-full h-full object-contain group-hover:scale-105 transition duration-300"
-              />
-            </div>
-          </a>
 
-          {/* Col 3: Frequently Searched — Laptops */}
-          <a
-            href="#laptops"
-            className="lg:col-span-2 xl:col-span-3 bg-white rounded-2xl p-5 h-[340px] flex flex-col justify-between shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:shadow-md transition group"
-          >
-            <div>
-              <h2 className="text-[17px] font-bold text-[#222222]">
-                Frequently searched
-              </h2>
-              <p className="text-[14px] font-semibold text-[#333333] mt-0.5">
-                Laptops
-              </p>
-            </div>
-            <div className="w-full h-[215px] rounded-xl bg-[#fafafa] flex items-center justify-center overflow-hidden p-4">
-              <img
-                src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=420&h=320&fit=crop"
-                alt="Laptops"
-                className="w-full h-full object-contain group-hover:scale-105 transition duration-300"
-              />
-            </div>
-          </a>
+            {/* Left Arrow */}
+            <button
+              type="button"
+              onClick={handlePrevFreq}
+              aria-label="Previous frequently searched"
+              className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-[#FF6A00] transition cursor-pointer z-10"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
 
-          {/* Col 4: Promotional Carousel Banner */}
+            {/* Right Arrow */}
+            <button
+              type="button"
+              onClick={handleNextFreq}
+              aria-label="Next frequently searched"
+              className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-[#FF6A00] transition cursor-pointer z-10"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Col 5: Promotional Carousel Banner */}
           <div
-            className={`lg:col-span-4 xl:col-span-3 relative rounded-2xl h-[340px] overflow-hidden p-5 flex flex-col justify-between bg-gradient-to-br ${currentSlide.bgClass} shadow-[0_1px_4px_rgba(0,0,0,0.06)] transition-all duration-500`}
+            className={`lg:col-span-3 relative rounded-2xl h-[340px] overflow-hidden p-5 flex flex-col justify-between bg-gradient-to-br ${currentSlide.bgClass} shadow-[0_1px_4px_rgba(0,0,0,0.06)] transition-all duration-500`}
           >
             <div className="relative z-10 text-center">
               <h2
-                className={`text-[22px] font-black tracking-tight leading-tight uppercase ${currentSlide.textClass}`}
+                className={`text-[20px] font-black tracking-tight leading-tight uppercase ${currentSlide.textClass}`}
               >
                 {currentSlide.title}
               </h2>
               <div
-                className={`mt-2 flex items-center justify-center gap-3 text-xs font-semibold ${currentSlide.textClass} opacity-90`}
+                className={`mt-2 flex items-center justify-center gap-3 text-[11px] font-semibold ${currentSlide.textClass} opacity-90`}
               >
                 <span className="inline-flex items-center gap-1">
                   <Boxes className="w-3.5 h-3.5" />
@@ -166,9 +188,8 @@ export default function WelcomeBento() {
               </div>
             </div>
 
-            {/* Center Product Visual */}
             <div className="relative z-10 my-2 flex justify-center">
-              <div className="w-36 h-32 rounded-xl overflow-hidden shadow-lg bg-white/80 backdrop-blur-xs p-1.5">
+              <div className="w-36 h-32 rounded-xl overflow-hidden shadow-lg bg-white/85 p-1.5">
                 <img
                   src={currentSlide.image}
                   alt={currentSlide.title}
@@ -177,7 +198,6 @@ export default function WelcomeBento() {
               </div>
             </div>
 
-            {/* CTA + Carousel Dots */}
             <div className="relative z-10 flex flex-col items-center gap-3">
               <button
                 type="button"
@@ -186,7 +206,6 @@ export default function WelcomeBento() {
                 {currentSlide.cta}
               </button>
 
-              {/* 6 Dot Indicators matching screenshot */}
               <div className="flex items-center gap-1.5">
                 {PROMO_SLIDES.map((slide, idx) => (
                   <button
@@ -207,7 +226,7 @@ export default function WelcomeBento() {
         </div>
 
         {/* Section Divider: Recommended for your business */}
-        <div className="mt-10 flex items-center justify-center gap-4 text-sm text-gray-500 font-medium">
+        <div className="mt-9 flex items-center justify-center gap-4 text-sm text-gray-500 font-medium">
           <span className="h-px w-14 bg-gray-300" />
           <span>Recommended for your business</span>
           <span className="h-px w-14 bg-gray-300" />
