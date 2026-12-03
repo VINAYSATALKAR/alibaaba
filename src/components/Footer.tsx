@@ -61,7 +61,10 @@ const SELL_LINKS = [
 ];
 
 const PAYMENT_BADGES = [
-  { label: "PayU", accent: "bg-[#A5C639] text-[#111111] font-extrabold border-[#8eb027]" },
+  {
+    label: "PayU",
+    accent: "bg-[#A5C639] text-[#111111] font-extrabold border-[#8eb027]",
+  },
   { label: "UPI", accent: "text-[#1f2937] font-extrabold" },
   { label: "VISA", accent: "text-[#1A1F71] font-black italic" },
   { label: "Mastercard", accent: "text-[#EB001B] font-bold" },
@@ -179,7 +182,10 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#333333]">
             <span>
               Add{" "}
-              <a href="#lens" className="font-bold underline hover:text-[#FF6A00]">
+              <a
+                href="#lens"
+                className="font-bold underline hover:text-[#FF6A00]"
+              >
                 Alibaaba Lens
               </a>{" "}
               to Chrome
@@ -292,8 +298,8 @@ export default function Footer() {
 
           {/* Copyright */}
           <p className="text-[11.5px] text-gray-400">
-            © 1999–{new Date().getFullYear()} Alibaaba.com. All rights reserved.
-            Online prepaid payments powered by PayU India.
+            © 1999–2026 Alibaaba.com. All rights reserved. Online prepaid
+            payments powered by PayU India.
           </p>
         </div>
       </div>

@@ -86,7 +86,6 @@ export default function AuthClient() {
               alt="Source globally on Alibaaba.com"
               className="w-full h-full object-cover"
             />
-            {/* Warm subtle gradient overlay for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/5" />
 
             {/* Floating Badge 1: FREE shipping */}
@@ -113,7 +112,6 @@ export default function AuthClient() {
               </span>
             </div>
 
-            {/* Bottom Disclaimer */}
             <p className="absolute bottom-3 left-5 text-[11px] text-white/90">
               *Eligibility restrictions apply. Terms &amp; Conditions apply.
             </p>
@@ -122,7 +120,7 @@ export default function AuthClient() {
 
         {/* RIGHT COLUMN: Role Selector / Signup Form / Sign In Form */}
         <div className="lg:col-span-6 max-w-[400px] w-full mx-auto lg:mx-0">
-          {/* STEP 1: BUYER / SUPPLIER SELECTION (Matches Screenshot 10) */}
+          {/* STEP 1: BUYER / SUPPLIER SELECTION */}
           {step === "role-select" && (
             <div>
               <h1 className="text-[22px] font-bold text-[#222222] leading-snug">
@@ -352,7 +350,7 @@ export default function AuthClient() {
             </div>
           )}
 
-          {/* SIGN IN FORM (Shares exact same left image layout) */}
+          {/* SIGN IN FORM */}
           {step === "signin-form" && (
             <div>
               <h1 className="text-[22px] font-bold text-[#222222]">
@@ -487,7 +485,7 @@ export default function AuthClient() {
 
       {/* Minimal Auth Footer */}
       <footer className="py-6 text-center text-[11px] text-gray-400 border-t border-gray-100">
-        © {new Date().getFullYear()} Alibaaba.com. All rights reserved.
+        © 2026 Alibaaba.com. All rights reserved.
       </footer>
     </div>
   );
